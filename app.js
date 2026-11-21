@@ -1793,7 +1793,10 @@ function getNextShowDateForSelectedDays() {
 }
 
 function resetRecurringShowDayControls() {
-  getRecurringAnyDayInput().checked = true;
+  const anyDayInput = getRecurringAnyDayInput();
+  if (anyDayInput) {
+    anyDayInput.checked = true;
+  }
   getRecurringShowDayInputs().forEach((input) => {
     input.checked = false;
   });

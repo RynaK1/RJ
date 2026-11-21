@@ -4172,18 +4172,12 @@ body:not(.rj-mode) .app:not(.rj-mode) {
 
 @media (hover: none), (pointer: coarse) {
   .task-actions {
-    opacity: 0.7;
     transform: none;
     pointer-events: auto;
   }
 
   .task-actions-toggle {
-    display: none;
-  }
-
-  .task-actions > .edit-btn,
-  .task-actions > .delete-btn {
-    display: inline-flex !important;
+    display: none !important;
   }
 }
 
@@ -4433,29 +4427,6 @@ body:not(.rj-mode) .app:not(.rj-mode) {
 
 .task-actions-toggle {
   display: none !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 1.85rem !important;
-  height: 1.85rem !important;
-  min-width: 1.85rem !important;
-  min-height: 1.85rem !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  color: var(--muted) !important;
-  border-radius: 6px !important;
-  cursor: pointer !important;
-  opacity: 0.65 !important;
-  box-shadow: none !important;
-  transition: background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease, transform 0.1s ease !important;
-}
-
-.task-actions-toggle:hover,
-.task-actions-toggle:focus-visible,
-.task-item.actions-open .task-actions-toggle {
-  background: var(--control-hover) !important;
-  color: var(--text) !important;
-  opacity: 1 !important;
 }
 
 .task-action-btn {
@@ -4535,7 +4506,11 @@ body:not(.rj-mode) .app:not(.rj-mode) {
 
 @media (hover: none), (pointer: coarse) {
   .task-actions-toggle {
-    display: inline-flex !important;
+    display: none !important;
+  }
+
+  .task-item.actions-open {
+    background: var(--task-hover) !important;
   }
 
   .task-action-btn {
@@ -5717,12 +5692,13 @@ body.theme-dark .rj-schedule-date-wrap .rj-schedule-date-input,
   .app:not(.rj-mode) .todo-card { min-height: 0; overflow: visible; padding: 0.65rem 0.75rem; }
   .app:not(.rj-mode) .persistent-card { border-right: 0; }
   .task-actions { opacity: 1; pointer-events: auto; }
-  .task-actions-toggle { display: inline-flex !important; }
+  .task-actions-toggle { display: none !important; }
   .task-action-btn { display: none !important; }
   .task-action-btn.favorite-btn.active,
   .task-action-btn.favorite-btn.is-favorite { display: inline-flex !important; }
   .task-item.actions-open .task-action-btn,
   .task-item.actions-visible .task-action-btn { display: inline-flex !important; }
+  .task-item.actions-open { background: var(--task-hover) !important; }
   .recurring-summary-delete,
   .recurring-summary-item .recurring-summary-delete {
     display: none !important;

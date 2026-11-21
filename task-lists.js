@@ -443,23 +443,7 @@ function renderInteractiveRjList(tasks, listEl, emptyEl, owner, kind) {
       deleteButton.title = "Remove item";
       deleteButton.innerHTML = `<svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`;
 
-      const actionsToggle = document.createElement("button");
-      actionsToggle.type = "button";
-      actionsToggle.className = "task-actions-toggle";
-      actionsToggle.setAttribute("aria-label", `More options for: ${task.text}`);
-      actionsToggle.setAttribute("aria-expanded", "false");
-      actionsToggle.title = "More options";
-      actionsToggle.innerHTML = `<svg class="action-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`;
-      actionsToggle.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const willOpen = !item.classList.contains("actions-open");
-        dismissMobileTaskActions(willOpen ? item : null);
-        item.classList.toggle("actions-open", willOpen);
-        actionsToggle.setAttribute("aria-expanded", String(willOpen));
-      });
-
-      actions.append(favoriteButton, editButton, deleteButton, actionsToggle);
+      actions.append(favoriteButton, editButton, deleteButton);
     } else {
       actions = document.createElement("div");
       actions.className = "task-actions partner-task-actions";
@@ -532,9 +516,10 @@ function renderInteractiveRjList(tasks, listEl, emptyEl, owner, kind) {
 
       item.addEventListener("pointerdown", (event) => {
         if (
+          isMobileTaskView() ||
           event.button !== 0 ||
           checkbox.disabled ||
-          event.target.closest(".task-action-btn, .task-priority-btn, .task-actions-toggle")
+          event.target.closest(".task-action-btn, .task-priority-btn")
         ) {
           return;
         }
@@ -544,11 +529,12 @@ function renderInteractiveRjList(tasks, listEl, emptyEl, owner, kind) {
 
       item.addEventListener("pointerup", (event) => {
         if (
+          isMobileTaskView() ||
           event.button !== 0 ||
           checkbox.disabled ||
           !taskPointerStart ||
           taskPointerStart.pointerId !== event.pointerId ||
-          event.target.closest(".task-action-btn, .task-priority-btn, .task-actions-toggle")
+          event.target.closest(".task-action-btn, .task-priority-btn")
         ) {
           taskPointerStart = null;
           return;
@@ -1479,23 +1465,7 @@ function renderList(listType) {
     deleteBtn.innerHTML = `<svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`;
 
     if (!isReadOnly) {
-      const actionsToggle = document.createElement("button");
-      actionsToggle.type = "button";
-      actionsToggle.className = "task-actions-toggle";
-      actionsToggle.setAttribute("aria-label", `More options for: ${task.text}`);
-      actionsToggle.setAttribute("aria-expanded", "false");
-      actionsToggle.title = "More options";
-      actionsToggle.innerHTML = `<svg class="action-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`;
-      actionsToggle.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const willOpen = !li.classList.contains("actions-open");
-        dismissMobileTaskActions(willOpen ? li : null);
-        li.classList.toggle("actions-open", willOpen);
-        actionsToggle.setAttribute("aria-expanded", String(willOpen));
-      });
-
-      actions.append(favoriteBtn, editBtn, deleteBtn, actionsToggle);
+      actions.append(favoriteBtn, editBtn, deleteBtn);
     }
 
     if (isReadOnly || isTaskEditing) {
@@ -1554,9 +1524,10 @@ function renderList(listType) {
 
     li.addEventListener("pointerdown", (event) => {
       if (
+        isMobileTaskView() ||
         event.button !== 0 ||
         checkbox.disabled ||
-        event.target.closest(".task-action-btn, .task-priority-btn, .task-actions-toggle")
+        event.target.closest(".task-action-btn, .task-priority-btn")
       ) {
         return;
       }
@@ -1570,11 +1541,12 @@ function renderList(listType) {
 
     li.addEventListener("pointerup", (event) => {
       if (
+        isMobileTaskView() ||
         event.button !== 0 ||
         checkbox.disabled ||
         !taskPointerStart ||
         taskPointerStart.pointerId !== event.pointerId ||
-        event.target.closest(".task-action-btn, .task-priority-btn, .task-actions-toggle")
+        event.target.closest(".task-action-btn, .task-priority-btn")
       ) {
         taskPointerStart = null;
         return;
@@ -1895,14 +1867,16 @@ function renderRjSchedulePanels() {
 
 // Mobile taps toggle completion; movement is reserved for scrolling.
 function isMobileTaskView() {
-  return window.matchMedia("(max-width: 900px)").matches;
+  return (
+    window.matchMedia("(max-width: 900px)").matches ||
+    window.matchMedia("(hover: none) and (pointer: coarse)").matches
+  );
 }
 
 function dismissMobileTaskActions(except = null) {
   document.querySelectorAll(".task-item.actions-visible, .task-item.actions-open, .recurring-summary-item.actions-open").forEach((item) => {
     if (item === except) return;
     item.classList.remove("actions-visible", "actions-open");
-    item.querySelector(".task-actions-toggle")?.setAttribute("aria-expanded", "false");
   });
 }
 
@@ -1932,14 +1906,32 @@ function wireMobileTaskGesture(item, checkbox, setTaskDone) {
     event.stopImmediatePropagation();
     const dx = Math.abs(event.clientX - start.x);
     const dy = Math.abs(event.clientY - start.y);
+    try {
+      if (item.hasPointerCapture?.(event.pointerId)) {
+        item.releasePointerCapture(event.pointerId);
+      }
+    } catch {}
     clear();
     if (!scrolled && dx <= 8 && dy <= 8) {
       event.preventDefault();
-      dismissMobileTaskActions();
-      setTaskDone(!checkbox.checked);
+      if (!item.classList.contains("actions-open")) {
+        dismissMobileTaskActions(item);
+        item.classList.add("actions-open");
+      } else {
+        dismissMobileTaskActions();
+        setTaskDone(!checkbox.checked);
+      }
     }
   }, true);
-  item.addEventListener("pointercancel", () => { clear(); dismissMobileTaskActions(); });
+  item.addEventListener("pointercancel", () => {
+    try {
+      if (start && item.hasPointerCapture?.(start.id)) {
+        item.releasePointerCapture(start.id);
+      }
+    } catch {}
+    clear();
+    dismissMobileTaskActions();
+  });
   item.addEventListener("click", (event) => {
     if (!isMobileTaskView() || isControl(event)) return;
     // Keep keyboard checkbox activation available; suppress touch label toggles.
