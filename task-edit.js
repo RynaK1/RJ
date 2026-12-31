@@ -113,7 +113,16 @@ function updateEditedTask(listType, text, isTaskOptionsSubmit, targetKind = null
       if (idx !== -1) {
         sourceCollection.splice(idx, 1);
       }
-      destination.push(task);
+
+      if (editOwner !== nextOwner) {
+        const sourceState = editOwner === "shared" ? sharedRjState : state;
+        recordTaskDeletion(sourceState, task.id);
+        const movedTask = { ...task, id: crypto.randomUUID() };
+        delete movedTask._owner;
+        destination.push(movedTask);
+      } else {
+        destination.push(task);
+      }
     }
   } else {
     if (usesRecurringTaskGrouping(listType) && isTaskOptionsSubmit) {

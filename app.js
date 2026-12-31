@@ -724,32 +724,28 @@ function wireEvents() {
         }
       }
       updateRjTargetButtons();
+      if (typeof isMobileTaskView !== "function" || !isMobileTaskView()) {
+        document.getElementById("persistent-input")?.focus();
+      }
     });
   });
 
-  const persistentInput = document.getElementById("persistent-input");
-  if (persistentInput) {
-    persistentInput.addEventListener("keydown", (event) => {
-      if ((event.key === "Enter" || event.keyCode === 13) && !event.shiftKey) {
-        event.preventDefault();
-        const form = persistentInput.closest("form");
-        if (form) {
+  if (els.rjComposer) {
+    els.rjComposer.addEventListener(
+      "keydown",
+      (event) => {
+        if ((event.key === "Enter" || event.keyCode === 13) && !event.shiftKey) {
+          const form = els.rjComposer.querySelector(".rj-composer-form");
+          if (!form) {
+            return;
+          }
+          event.preventDefault();
+          event.stopPropagation();
           handleTaskFormSubmit(form);
         }
-      }
-    });
-  }
-
-  if (els.rjScheduleDate) {
-    els.rjScheduleDate.addEventListener("keydown", (event) => {
-      if ((event.key === "Enter" || event.keyCode === 13) && !event.shiftKey) {
-        event.preventDefault();
-        const form = els.rjScheduleDate.closest("form");
-        if (form) {
-          handleTaskFormSubmit(form);
-        }
-      }
-    });
+      },
+      true
+    );
   }
 
   if (els.rjScheduleDateWrap) {
@@ -2034,6 +2030,9 @@ function toggleRjComposerOwner() {
   rjComposerOwner = rjComposerOwner === "shared" ? "mine" : "shared";
   setFormError("persistent", "");
   updateRjTargetButtons();
+  if (typeof isMobileTaskView !== "function" || !isMobileTaskView()) {
+    document.getElementById("persistent-input")?.focus();
+  }
 }
 
 function isRjScheduleTask(task) {
